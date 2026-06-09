@@ -39,7 +39,7 @@ El proyecto se administró bajo el **Triángulo de Gestión (Alcance, Tiempo y R
 4. **Seguimiento y Control:** Pruebas funcionales y validación con el cliente.
 5. **Cierre:** Entrega final del sistema y documentación.
 
-### 🔄 Metodologías Combinadas
+### Metodologías Combinadas
 * **APF (Adaptive Project Framework):** Como eje principal para adaptarse de forma ágil a los cambios del hospital.
 * **XP (Extreme Programming):** Aplicada en el desarrollo para garantizar la calidad técnica mediante pruebas continuas.
 * **Lean:** Enfocada en la optimización y eliminación de procesos innecesarios en la atención de urgencias.
