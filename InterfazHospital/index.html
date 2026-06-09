@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica San Camila - Panel Principal</title>
+    <style>
+        :root {
+            --primary: #4facfe;
+            --secondary: #00f2fe;
+            --dark: #2c3e50;
+            --success: #5cb85c;
+            --warning: #f0ad4e;
+            --danger: #d9534f;
+            --info: #17a2b8;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f7f6;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .menu-btn {
+            font-size: 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: white;
+            width: auto;
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: -280px;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background: var(--dark);
+            color: white;
+            transition: 0.3s all ease;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            padding-top: 20px;
+        }
+
+        .sidebar.active { left: 0; }
+
+        .sidebar h2 {
+            text-align: center;
+            font-size: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #455a64;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #cfd8dc;
+            padding: 15px 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: #34495e;
+            color: white;
+            padding-left: 35px;
+        }
+
+        .close-btn {
+            text-align: right;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .section-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .section-panel.active-panel { display: block; }
+
+        h3 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        input, select, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover { filter: brightness(0.9); }
+
+        .table-container {
+            margin-top: 15px;
+            max-height: 350px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: var(--dark);
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover { background-color: #f1f1f1; }
+
+        .btn-action {
+            padding: 6px 10px;
+            margin: 2px;
+            font-size: 12px;
+            width: auto;
+            display: inline-block;
+        }
+
+        .select-inline {
+            width: auto;
+            padding: 5px;
+            margin: 0;
+            display: inline-block;
+            font-size: 12px;
+        }
+
+        .btn-green { background-color: var(--success); }
+        .btn-orange { background-color: var(--warning); }
+        .btn-red { background-color: var(--danger); }
+        .btn-dark { background-color: var(--dark); }
+        .btn-blue { background-color: var(--info); }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: none;
+            z-index: 999;
+        }
+        .overlay.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+        <h1 style="margin:0; font-size: 22px;">🏥 Hospital San Camila</h1>
+        <div style="width:24px;"></div>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="close-btn" onclick="toggleMenu()">✖</div>
+        <h2>📋 Panel Administrativo</h2>
+        <a href="#" onclick="showSection('inicio')">🏠 Inicio</a>
+        <a href="#" onclick="showSection('pacientes')">🤒 Gestión de Pacientes</a>
+        <a href="#" onclick="showSection('medicos')">👨‍⚕️ Gestión de Personal</a>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <div class="container">
+
+        <div id="panel-inicio" class="section-panel active-panel">
+            <h3>Bienvenido al Sistema de Gestión Hospitalaria</h3>
+            <p>Utiliza el menú hamburguesa de la esquina superior izquierda para navegar entre los módulos disponibles.</p>
+            <div style="text-align: center; font-size: 60px; margin-top: 30px;">🏥🚑🧑‍⚕️</div>
+        </div>
+
+        <div id="panel-pacientes" class="section-panel">
+            <h3>🤒 Módulo de Pacientes (MySQL)</h3>
+            
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                <h4>📋 Lista de Pacientes en Tiempo Real</h4>
+                <div id="listaPacientesContenedor" class="table-container">
+                    <p style="padding: 15px; margin: 0; color: #777;">Cargando registros...</p>
+                </div>
+            </div>
+
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 8px;">
+                <h4 id="formPacTitulo">➕ Ingresar Nuevo Paciente</h4>
+                <input type="hidden" id="pacIdHidden">
+                
+                <input type="text" id="pacNombre" placeholder="Nombre completo del paciente">
+                <textarea id="pacSintomas" placeholder="Síntomas que presenta..." rows="2"></textarea>
+                
+                <label>Nivel de Urgencia (Triaje):</label>
+                <select id="pacUrgencia">
+                    <option value="Nivel I - Resucitación (Rojo)">Nivel I - Resucitación (Rojo)</option>
+                    <option value="Nivel II - Emergencia (Naranja)">Nivel II - Emergencia (Naranja)</option>
+                    <option value="Nivel III - Urgencia (Amarillo)">Nivel III - Urgencia (Amarillo)</option>
+                    <option value="Nivel IV - Prioridad Media (Verde)">Nivel IV - Prioridad Media (Verde)</option>
+                </select>
+
+                <input type="text" id="pacProcedimiento" placeholder="Procedimiento médico a realizar">
+                
+                <h5>👪 Datos de Contacto Familiar</h5>
+                <div class="grid-2">
+                    <input type="text" id="pacFamiliar" placeholder="Nombre del familiar responsable">
+                    <input type="text" id="pacTelefono" placeholder="Teléfono del familiar">
+                </div>
+
+                <button onclick="guardarPaciente()" class="btn-green" id="btnPacGuardar">Guardar Paciente en MySQL</button>
+                <button onclick="cancelarEdicionPaciente()" class="btn-dark" id="btnPacCancelar" style="display:none; margin-top:5px;">Cancelar Edición</button>
+            </div>
+        </div>
+
+        <div id="panel-medicos" class="section-panel">
+            <h3>👨‍⚕️ Módulo de Personal Autorizado (MySQL)</h3>
+            
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                <h4>📋 Lista de Personal Activo y Asignación de Pacientes</h4>
+                <div id="listaPersonalContenedor" class="table-container">
+                    <p style="padding: 15px; margin: 0; color: #777;">Cargando registros...</p>
+                </div>
+            </div>
+
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                <h4 id="formMedTitulo">👤 Registrar / Modificar Personal</h4>
+                <input type="number" id="insId" placeholder="ID del Empleado">
+                <input type="text" id="insNombre" placeholder="Nombre completo">
+                <input type="text" id="insRol" placeholder="Rol (Ej: doctor o enfermera)">
+                <input type="text" id="insEspecialidad" placeholder="Especialidad">
+                <button onclick="insertarUsuarioDesdeInterfaz()" class="btn-green" id="btnMedGuardar">Registrar / Guardar Cambios</button>
+                <button onclick="cancelarEdicionMedico()" class="btn-dark" id="btnMedCancelar" style="display:none; margin-top:5px;">Cancelar Edición</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let globalPacientesEnEspera = [];
+
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section-panel').forEach(panel => {
+                panel.classList.remove('active-panel');
+            });
+            document.getElementById('panel-' + sectionId).classList.add('active-panel');
+            toggleMenu();
+            
+            if(sectionId === 'pacientes') verPacientes();
+            if(sectionId === 'medicos') preCargarYVerUsuarios();
+        }
+
+        async function verPacientes() {
+            const contenedor = document.getElementById('listaPacientesContenedor');
+            try {
+                const res = await fetch('http://localhost:3000/pacientes/listar');
+                const data = await res.json();
+                
+                if(data.ok && data.pacientes.length > 0) {
+                    let htmlTabla = `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Urgencia</th>
+                                    <th>Síntomas</th>
+                                    <th>Procedimiento</th>
+                                    <th>Atendido Por</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+                    
+                    data.pacientes.forEach(p => {
+                        const doctorAsignado = p.Nombre_Doctor ? `👨‍⚕️ ${p.Nombre_Doctor}` : '⏳ En Espera';
+                        htmlTabla += `
+                            <tr>
+                                <td><strong>${p.Id_Paciente}</strong></td>
+                                <td>${p.Nombre}</td>
+                                <td>${p.Urgencia}</td>
+                                <td>${p.Sintomas}</td>
+                                <td>${p.Procedimiento}</td>
+                                <td style="color: ${p.Nombre_Doctor ? 'green' : 'orange'}; font-weight: bold;">${doctorAsignado}</td>
+                                <td>
+                                    <button class="btn-action btn-blue" onclick='cargarPacienteForm(${JSON.stringify(p)})'>✏️ Editar</button>
+                                    <button class="btn-action btn-green" onclick="darAltaPaciente(${p.Id_Paciente})">🏥 Alta</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    
+                    htmlTabla += '</tbody></table>';
+                    contenedor.innerHTML = htmlTabla;
+                } else {
+                    contenedor.innerHTML = '<p style="padding:15px; margin:0; color:#777;">No hay pacientes registrados.</p>';
+                }
+            } catch (e) { contenedor.innerHTML = '<p style="padding:15px; margin:0; color:red;">Error de conexión.</p>'; }
+        }
+
+        function cargarPacienteForm(p) {
+            document.getElementById('pacIdHidden').value = p.Id_Paciente;
+            document.getElementById('pacNombre').value = p.Nombre;
+            document.getElementById('pacSintomas').value = p.Sintomas;
+            document.getElementById('pacUrgencia').value = p.Urgencia;
+            document.getElementById('pacProcedimiento').value = p.Procedimiento;
+            document.getElementById('pacFamiliar').value = p.Contacto_Familiar;
+            document.getElementById('pacTelefono').value = p.Telefono_Familiar;
+
+            document.getElementById('formPacTitulo').innerText = "✏️ Editando Información de Paciente";
+            document.getElementById('btnPacGuardar').innerText = "Actualizar Cambios";
+            document.getElementById('btnPacCancelar').style.display = "block";
+        }
+
+        function cancelarEdicionPaciente() {
+            document.getElementById('pacIdHidden').value = '';
+            document.getElementById('pacNombre').value = '';
+            document.getElementById('pacSintomas').value = '';
+            document.getElementById('pacProcedimiento').value = '';
+            document.getElementById('pacFamiliar').value = '';
+            document.getElementById('pacTelefono').value = '';
+
+            document.getElementById('formPacTitulo').innerText = "➕ Ingresar Nuevo Paciente";
+            document.getElementById('btnPacGuardar').innerText = "Guardar Paciente en MySQL";
+            document.getElementById('btnPacCancelar').style.display = "none";
+        }
+
+        async function guardarPaciente() {
+            const id = document.getElementById('pacIdHidden').value;
+            const nombre = document.getElementById('pacNombre').value;
+            const sintomas = document.getElementById('pacSintomas').value;
+            const urgencia = document.getElementById('pacUrgencia').value;
+            const procedimiento = document.getElementById('pacProcedimiento').value;
+            const familiar = document.getElementById('pacFamiliar').value;
+            const telefono = document.getElementById('pacTelefono').value;
+
+            if(!nombre || !sintomas) return alert("Llena los campos básicos.");
+
+            try {
+                const res = await fetch('http://localhost:3000/pacientes/insertar', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ id, nombre, sintomas, urgencia, procedimiento, familiar, telefono })
+                });
+                const data = await res.json();
+                alert(data.mensaje);
+                cancelarEdicionPaciente();
+                verPacientes();
+            } catch(e) { alert("Error al guardar."); }
+        }
+
+        async function darAltaPaciente(id) {
+            if(!confirm("¿Estás seguro de que deseas dar de alta a este paciente del hospital?")) return;
+            try {
+                const res = await fetch('http://localhost:3000/pacientes/alta', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ id })
+                });
+                const data = await res.json();
+                alert(data.mensaje);
+                verPacientes();
+            } catch(e) { alert("Error."); }
+        }
+
+        async function preCargarYVerUsuarios() {
+            try {
+                const res = await fetch('http://localhost:3000/pacientes/listar');
+                const data = await res.json();
+                if(data.ok) {
+                    // Filtramos únicamente los pacientes que no tienen doctor asignado aún
+                    globalPacientesEnEspera = data.pacientes.filter(p => !p.Atendido_Por);
+                }
+            } catch(e) { console.error("Error al precargar pacientes", e); }
+            
+            verUsuarios();
+        }
+
+        async function verUsuarios() {
+            const contenedor = document.getElementById('listaPersonalContenedor');
+            try {
+                const respuesta = await fetch('http://localhost:3000/usuarios/listar');
+                const data = await respuesta.json();
+                
+                if (data.ok && data.usuarios.length > 0) {
+                    let htmlTabla = `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Rol</th>
+                                    <th>Especialidad</th>
+                                    <th>Escoger Paciente a Atender</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+                    
+                    data.usuarios.forEach(u => {
+                        let opcionesPacientes = '<option value="">-- Seleccionar Paciente --</option>';
+                        globalPacientesEnEspera.forEach(p => {
+                            opcionesPacientes += `<option value="${p.Id_Paciente}">${p.Nombre} (${p.Urgencia.split(' ')[1]})</option>`;
+                        });
+
+                        htmlTabla += `
+                            <tr>
+                                <td><strong>${u.Id_Empleado}</strong></td>
+                                <td>${u.Nombre}</td>
+                                <td>${u.Rol}</td>
+                                <td>${u.Especialidad || 'General'}</td>
+                                <td>
+                                    <select id="selectAsignar_${u.Id_Empleado}" class="select-inline">
+                                        ${opcionesPacientes}
+                                    </select>
+                                    <button class="btn-action btn-green" onclick="asignarPacienteADoctor(${u.Id_Empleado})">🩺 Atender</button>
+                                </td>
+                                <td>
+                                    <button class="btn-action btn-blue" onclick='cargarMedicoForm(${JSON.stringify(u)})'>✏️ Editar</button>
+                                    <button class="btn-action btn-red" onclick="borrarPersonal(${u.Id_Empleado})">🗑️ Eliminar</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    
+                    htmlTabla += '</tbody></table>';
+                    contenedor.innerHTML = htmlTabla;
+                } else {
+                    contenedor.innerHTML = '<p style="padding:15px; margin:0; color:#777;">No hay personal registrado.</p>';
+                }
+            } catch (error) { contenedor.innerHTML = '<p style="padding:15px; margin:0; color:red;">Error de conexión.</p>'; }
+        }
+
+        async function asignarPacienteADoctor(idEmpleado) {
+            const idPaciente = document.getElementById(`selectAsignar_${idEmpleado}`).value;
+            if(!idPaciente) return alert("Por favor, selecciona un paciente de la lista para este doctor.");
+
+            try {
+                const res = await fetch('http://localhost:3000/pacientes/asignar', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ idPaciente, idEmpleado })
+                });
+                const data = await res.json();
+                alert(data.mensaje);
+                preCargarYVerUsuarios();
+            } catch(e) { alert("Error al realizar la asignación."); }
+        }
+
+        function cargarMedicoForm(u) {
+            document.getElementById('insId').value = u.Id_Empleado;
+            document.getElementById('insId').disabled = true;
+            document.getElementById('insNombre').value = u.Nombre;
+            document.getElementById('insRol').value = u.Rol;
+            document.getElementById('insEspecialidad').value = u.Especialidad;
+
+            document.getElementById('formMedTitulo').innerText = "✏️ Editando Personal Técnico / Médico";
+            document.getElementById('btnMedCancelar').style.display = "block";
+        }
+
+        function cancelarEdicionMedico() {
+            document.getElementById('insId').value = '';
+            document.getElementById('insId').disabled = false;
+            document.getElementById('insNombre').value = '';
+            document.getElementById('insRol').value = '';
+            document.getElementById('insEspecialidad').value = '';
+
+            document.getElementById('formMedTitulo').innerText = "👤 Registrar / Modificar Personal";
+            document.getElementById('btnMedCancelar').style.display = "none";
+        }
+
+        async function insertarUsuarioDesdeInterfaz() {
+            const id = document.getElementById('insId').value;
+            const nombre = document.getElementById('insNombre').value;
+            const rol = document.getElementById('insRol').value;
+            const especialidad = document.getElementById('insEspecialidad').value;
+
+            if (!id || !nombre || !rol) return alert("Llena los campos obligatorios.");
+
+            try {
+                const res = await fetch('http://localhost:3000/usuarios/insertar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id, nombre, rol, specialty: especialidad })
+                });
+                const data = await res.json();
+                alert(data.mensaje);
+                cancelarEdicionMedico();
+                preCargarYVerUsuarios();
+            } catch (e) { alert("Error de proceso."); }
+        }
+
+        async function borrarPersonal(id) {
+            if(!confirm(`¿Estás seguro de que deseas eliminar permanentemente al empleado con ID ${id}?`)) return;
+            try {
+                const res = await fetch('http://localhost:3000/usuarios/borrar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id })
+                });
+                const data = await res.json();
+                alert(data.mensaje);
+                preCargarYVerUsuarios();
+            } catch (e) { alert("Error al eliminar."); }
+        }
+    </script>
+</body>
+</html>
